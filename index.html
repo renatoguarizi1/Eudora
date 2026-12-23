@@ -7,15 +7,31 @@
 <title>R1Online</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c9ebff;touch-action:none}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block}
-#joystick{position:fixed;left:24px;bottom:28px;width:124px;height:124px;border:2px solid #ffffff88;border-radius:50%;background:#ffffff30;z-index:5;touch-action:none;display:grid;place-items:center}
-#knob{width:54px;height:54px;border-radius:50%;background:#ffffffb8;border:2px solid #ffffffdd;box-shadow:0 3px 12px #35566a33;transform:translate(0,0)}
-@media(min-width:800px){#joystick{width:138px;height:138px;left:34px;bottom:34px}#knob{width:60px;height:60px}}
+	#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+	#hud{position:fixed;inset:0;z-index:4;pointer-events:none;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26353b}
+	#player-card{position:absolute;top:18px;left:18px;display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid #ffffffaa;border-radius:16px;background:#f8fcf8d9;box-shadow:0 8px 24px #416b6540;backdrop-filter:blur(10px)}
+	#avatar-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#304f4b;color:#f6e9c9;font-size:15px;font-weight:800;box-shadow:inset 0 0 0 2px #f6e9c955}
+	#player-card strong{display:block;font-size:13px;letter-spacing:.02em}#player-card small{display:block;margin-top:2px;color:#65777a;font-size:10px}
+	#vitality{width:88px;margin-left:6px}#vitality-label{display:block;margin-bottom:4px;color:#738083;font-size:9px;font-weight:800;letter-spacing:.08em}#hp-bar{height:6px;overflow:hidden;border-radius:99px;background:#d8dfdc}#hp-bar i{display:block;width:82%;height:100%;border-radius:inherit;background:#c76b5d}
+	#quest-card{position:absolute;top:18px;right:18px;max-width:168px;padding:10px 12px;border:1px solid #ffffffaa;border-radius:14px;background:#f8fcf8c9;box-shadow:0 8px 24px #416b6530;backdrop-filter:blur(10px);font-size:10px;line-height:1.35;text-align:right}#quest-card b{display:block;margin-bottom:3px;color:#9b6a3a;font-size:9px;letter-spacing:.1em}
+	#interaction-panel{position:absolute;left:50%;bottom:34px;display:flex;align-items:center;gap:11px;width:min(390px,calc(100vw - 40px));padding:12px 13px;border:1px solid #ffffffc7;border-radius:18px;background:#f8fcf0e8;box-shadow:0 12px 30px #36575045;backdrop-filter:blur(12px);opacity:0;transform:translate(-50%,14px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}#interaction-panel.visible{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+	#interaction-icon{width:32px;height:32px;display:grid;place-items:center;flex:0 0 auto;border-radius:11px;background:#d4a157;color:#fff8e8;font-size:17px;box-shadow:0 0 0 4px #d4a15726}#interaction-panel strong{display:block;font-size:13px}#interaction-panel p{margin:3px 0 0;color:#718081;font-size:10px;line-height:1.25}#interact-action{margin-left:auto;border:0;border-radius:11px;padding:9px 12px;background:#304f4b;color:#fff;font:700 10px inherit;white-space:nowrap;cursor:pointer;box-shadow:0 4px 10px #304f4b38}#interact-action:active{transform:translateY(1px)}
+	#toast{position:absolute;left:50%;top:88px;padding:9px 13px;border-radius:99px;background:#304f4be8;color:#fff;font-size:11px;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s ease,transform .2s ease}#toast.show{opacity:1;transform:translate(-50%,0)}
+	#joystick{position:fixed;left:24px;bottom:28px;width:124px;height:124px;border:2px solid #ffffff88;border-radius:50%;background:#ffffff30;z-index:5;touch-action:none;display:grid;place-items:center}
+	#knob{width:54px;height:54px;border-radius:50%;background:#ffffffb8;border:2px solid #ffffffdd;box-shadow:0 3px 12px #35566a33;transform:translate(0,0)}
+	@media(max-width:520px){#player-card{top:12px;left:12px;padding:8px 10px}#quest-card{top:12px;right:12px;max-width:138px;padding:8px 10px}#vitality{width:64px}#interaction-panel{bottom:18px}}
+	@media(min-width:800px){#joystick{width:138px;height:138px;left:34px;bottom:34px}#knob{width:60px;height:60px}}
 </style>
 </head>
-<body>
-<canvas id="game"></canvas>
-<div id="joystick"><div id="knob"></div></div>
+	<body>
+	<canvas id="game"></canvas>
+	<div id="hud" aria-live="polite">
+	 <div id="player-card"><div id="avatar-mark">E</div><div><strong>Eudora</strong><small>Viajante · Nv. 1</small></div><div id="vitality"><span id="vitality-label">PV 82/100</span><div id="hp-bar"><i></i></div></div></div>
+	 <div id="quest-card"><b>PRIMEIRO SINAL</b><span id="quest-copy">Explore a clareira e encontre algo interessante.</span></div>
+	 <div id="toast" role="status"></div>
+	 <div id="interaction-panel"><div id="interaction-icon">◆</div><div><strong id="interaction-title">Sinal antigo</strong><p id="interaction-copy">Aproxime-se para investigar.</p></div><button id="interact-action" type="button">Interagir</button></div>
+	</div>
+	<div id="joystick"><div id="knob"></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { EudoraAnimationSystem, createProceduralThreeAdapter } from './assets/eas/eudora-animation-system.js';
@@ -42,8 +58,17 @@ const grass=loader.load('./assets/grass.webp');
 grass.colorSpace=THREE.SRGBColorSpace;
 grass.wrapS=THREE.ClampToEdgeWrapping;grass.wrapT=THREE.ClampToEdgeWrapping;
 grass.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({map:grass,roughness:1,metalness:0}));
-ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+	const ground=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({map:grass,roughness:1,metalness:0}));
+	ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+	// Primeiro ponto de interação: um fragmento de cristal que sinaliza a futura camada de mundo.
+	const interactable=new THREE.Group();interactable.position.set(1.55,.02,-1.45);scene.add(interactable);
+	const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.28,.1),new THREE.MeshStandardMaterial({color:0xe0a55a,emissive:0x6b3f16,emissiveIntensity:.55,roughness:.35,metalness:.12}));
+	crystal.position.y=.38;crystal.rotation.z=.18;crystal.castShadow=true;interactable.add(crystal);
+	const crystalRing=new THREE.Mesh(new THREE.TorusGeometry(.42,.018,8,32),new THREE.MeshBasicMaterial({color:0xf5cf84,transparent:true,opacity:.75}));
+	crystalRing.rotation.x=-Math.PI/2;crystalRing.position.y=.025;interactable.add(crystalRing);
+	const crystalLight=new THREE.PointLight(0xf0b85f,1.4,3.2);crystalLight.position.set(0,.55,0);interactable.add(crystalLight);
+	let interactionReady=false,interactionComplete=false,interactionPulse=0;
 
 // Personagem-palito 3D: segmentos articulados e juntas esféricas.
 const actor=new THREE.Group();scene.add(actor);
@@ -234,11 +259,29 @@ function updateRig(t,runPhase,locomotionBlend){
 }
 // EAS centraliza o registro e a atualização dos personagens.
 const eas = new EudoraAnimationSystem();
-eas.registerCharacter('player', createProceduralThreeAdapter(rig, context => {
- updateRig(0, context.runPhase, context.locomotionBlend);
-}), { height: 1.8, capabilities: ['idle','run'] });
+	eas.registerCharacter('player', createProceduralThreeAdapter(rig, context => {
+	 updateRig(0, context.runPhase, context.locomotionBlend);
+	}), { height: 1.8, capabilities: ['idle','run'] });
 
-const joystick=document.querySelector('#joystick'),knob=document.querySelector('#knob');
+	const interactionPanel=document.querySelector('#interaction-panel'),interactionTitle=document.querySelector('#interaction-title'),interactionCopy=document.querySelector('#interaction-copy'),interactAction=document.querySelector('#interact-action'),questCopy=document.querySelector('#quest-copy'),toast=document.querySelector('#toast');
+	let toastTimer;
+	function showToast(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2400);}
+	function updateInteraction(){
+	 const distance=Math.hypot(actor.position.x-interactable.position.x,actor.position.z-interactable.position.z);
+	 const near=distance<1.35;
+	 if(near!==interactionReady){interactionReady=near;interactionPanel.classList.toggle('visible',near);}
+	 if(near){
+	  interactionTitle.textContent=interactionComplete?'Sinal ativado':'Fragmento de Eudora';
+	  interactionCopy.textContent=interactionComplete?'A clareira respondeu ao seu toque.':'Uma luz quente pulsa no centro do fragmento.';
+	  interactAction.textContent=interactionComplete?'Concluído':'Interagir';
+	 }
+	}
+	interactAction.addEventListener('click',()=>{
+	 if(!interactionReady||interactionComplete)return;
+	 interactionComplete=true;questCopy.textContent='Sinal encontrado. A clareira guarda mais segredos.';showToast('Você ativou um sinal antigo.');updateInteraction();
+	});
+
+	const joystick=document.querySelector('#joystick'),knob=document.querySelector('#knob');
 let joyPointer=null;
 function setJoy(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/Math.max(1,len));move.x=dx/Math.max(1,len)*k;move.y=dy/Math.max(1,len)*k;knob.style.transform='translate('+move.x*max+'px,'+move.y*max+'px)';}
 joystick.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);setJoy(e);});
@@ -247,14 +290,14 @@ function releaseJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;move.x
 joystick.addEventListener('pointerup',releaseJoy);joystick.addEventListener('pointercancel',releaseJoy);
 
 const cameraPointers=new Map();let lastCamX=0,lastCamY=0,pinchDist=0,pinchCamera=0;
-addEventListener('pointerdown',e=>{if(joystick.contains(e.target))return;cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(cameraPointers.size===1){lastCamX=e.clientX;lastCamY=e.clientY;}else if(cameraPointers.size===2){const a=[...cameraPointers.values()];pinchDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pinchCamera=cameraDistance;}});
+	addEventListener('pointerdown',e=>{if(joystick.contains(e.target)||e.target.closest('#hud'))return;cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(cameraPointers.size===1){lastCamX=e.clientX;lastCamY=e.clientY;}else if(cameraPointers.size===2){const a=[...cameraPointers.values()];pinchDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pinchCamera=cameraDistance;}});
 addEventListener('pointermove',e=>{if(!cameraPointers.has(e.pointerId))return;cameraPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(cameraPointers.size===1){cameraYaw-=(e.clientX-lastCamX)*.006;cameraPitch=Math.max(.08,Math.min(1.05,cameraPitch+(e.clientY-lastCamY)*.004));lastCamX=e.clientX;lastCamY=e.clientY;}else if(cameraPointers.size===2){const a=[...cameraPointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);cameraDistance=THREE.MathUtils.clamp(pinchCamera*Math.pow(pinchDist/Math.max(1,d),2.0),3,36);}});
 function endCamera(e){cameraPointers.delete(e.pointerId);if(cameraPointers.size===1){const p=[...cameraPointers.values()][0];lastCamX=p.x;lastCamY=p.y;}}
 addEventListener('pointerup',endCamera);addEventListener('pointercancel',endCamera);
 addEventListener('wheel',e=>{cameraDistance=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.014,3,36);},{passive:true});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
 
-function animate(){
+	function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
  const rawMag=Math.hypot(move.x,move.y);
@@ -282,9 +325,12 @@ function animate(){
   // Ao parar, libera a captura para que a próxima caminhada use a câmera atual.
   wasMoving=false;
  }
- locomotionBlend=THREE.MathUtils.damp(locomotionBlend,moving?1:0,12,dt);
- eas.updateCharacter('player',{runPhase,locomotionBlend,deltaTime:dt});
- const target=v(actor.position.x,actor.position.y+1.0,actor.position.z);
+	 locomotionBlend=THREE.MathUtils.damp(locomotionBlend,moving?1:0,12,dt);
+	 eas.updateCharacter('player',{runPhase,locomotionBlend,deltaTime:dt});
+	 interactionPulse+=dt;
+	 crystal.rotation.y+=dt*.7;crystal.position.y=.38+Math.sin(interactionPulse*2.4)*.035;crystalRing.scale.setScalar(1+Math.sin(interactionPulse*2.2)*.04);crystalLight.intensity=interactionComplete?.55:1.35+Math.sin(interactionPulse*3)*.25;
+	 updateInteraction();
+	 const target=v(actor.position.x,actor.position.y+1.0,actor.position.z);
  const horizontal=Math.cos(cameraPitch)*cameraDistance;
  camera.position.set(target.x+Math.sin(cameraYaw)*horizontal,target.y+Math.sin(cameraPitch)*cameraDistance,target.z+Math.cos(cameraYaw)*horizontal);
  camera.lookAt(target);
