@@ -1,0 +1,15 @@
+EUDORA ONLINE — PACOTE DO PROJETO
+
+Este pacote contém o código e os recursos existentes no repositório no commit:
+dc8b301465e1bf268521557f3fab4f0048bc9fe9
+
+Estrutura:
+- index.html: protótipo 3D e controles atuais
+- assets/grass.webp: textura original do terreno
+- assets/postura-esqueleto.png: referência visual do esqueleto
+- assets/eas/eudora-animation-system.js: núcleo do Eudora Animation System
+- assets/eas/README.md: documentação do EAS
+- assets/README.md: documentação dos recursos
+
+Para testar localmente, sirva esta pasta por um servidor HTTP estático.
+O projeto importa Three.js por CDN e precisa de conexão com a internet.
